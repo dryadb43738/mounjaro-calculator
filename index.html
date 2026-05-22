@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="transparent">
+<meta name="theme-color" content="#0a1628">
+<title>猛健樂劑量換算 Mounjaro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --glass-bg: rgba(255,255,255,0.12);
+    --glass-bg-strong: rgba(255,255,255,0.18);
+    --glass-border: rgba(255,255,255,0.25);
+    --glass-border-strong: rgba(255,255,255,0.4);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+    --glass-shadow-sm: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2);
+    --text: rgba(255,255,255,0.95);
+    --text-muted: rgba(255,255,255,0.55);
+    --text-dim: rgba(255,255,255,0.35);
+    --accent: #34d399;
+    --accent-glow: rgba(52, 211, 153, 0.4);
+    --accent-glass: rgba(52, 211, 153, 0.2);
+    --accent-border: rgba(52, 211, 153, 0.5);
+    --selected-bg: rgba(52, 211, 153, 0.2);
+    --selected-border: rgba(52, 211, 153, 0.6);
+    --result-glass: rgba(52, 211, 153, 0.12);
+    --radius: 20px;
+    --radius-sm: 14px;
+    --radius-xs: 10px;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --glass-bg: rgba(255,255,255,0.35);
+      --glass-bg-strong: rgba(255,255,255,0.55);
+      --glass-border: rgba(255,255,255,0.6);
+      --glass-border-strong: rgba(255,255,255,0.8);
+      --glass-shadow: 0 8px 32px rgba(31,60,120,0.15), inset 0 1px 0 rgba(255,255,255,0.7);
+      --glass-shadow-sm: 0 4px 16px rgba(31,60,120,0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+      --text: rgba(15,30,60,0.9);
+      --text-muted: rgba(15,30,60,0.55);
+      --text-dim: rgba(15,30,60,0.35);
+      --accent: #059669;
+      --accent-glow: rgba(5,150,105,0.3);
+      --accent-glass: rgba(5,150,105,0.12);
+      --accent-border: rgba(5,150,105,0.4);
+      --selected-bg: rgba(5,150,105,0.12);
+      --selected-border: rgba(5,150,105,0.5);
+      --result-glass: rgba(5,150,105,0.08);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'Inter', sans-serif;
+    background: #0a1628;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 背景漸層球 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -20%;
+    left: -20%;
+    width: 70%;
+    height: 70%;
+    background: radial-gradient(circle, rgba(52,211,153,0.18) 0%, rgba(16,185,129,0.08) 50%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: drift1 12s ease-in-out infinite alternate;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -10%;
+    right: -15%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, rgba(59,130,246,0.08) 50%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: drift2 15s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-color-scheme: light) {
+    body { background: #dbeafe; }
+    body::before {
+      background: radial-gradient(circle, rgba(5,150,105,0.15) 0%, rgba(16,185,129,0.06) 50%, transparent 70%);
+    }
+    body::after {
+      background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, rgba(59,130,246,0.06) 50%, transparent 70%);
+    }
+  }
+
+  @keyframes drift1 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(5%, 8%) scale(1.08); }
+  }
+  @keyframes drift2 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-6%, -5%) scale(1.1); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  header {
+    text-align: center;
+    padding: 52px 0 28px;
+  }
+
+  .header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 24px;
+  }
+
+  header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  /* Tab bar — Liquid Glass style */
+  .tabs {
+    display: flex;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 20px;
+    box-shadow: var(--glass-shadow-sm);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .tab-btn.active {
+    background: var(--glass-bg-strong);
+    color: var(--text);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.25);
+    border: 1px solid var(--glass-border);
+  }
+
+  /* Card */
+  .card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: var(--glass-shadow);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    pointer-events: none;
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+    line-height: 1.6;
+  }
+
+  .field { margin-bottom: 20px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Spec + Dose grids */
+  .seg-group,
+  .dose-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .seg-btn,
+  .dose-btn {
+    padding: 11px 4px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xs);
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .seg-btn::before,
+  .dose-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+    pointer-events: none;
+  }
+
+  .seg-btn:hover:not(:disabled),
+  .dose-btn:hover:not(:disabled) {
+    background: var(--glass-bg-strong);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .seg-btn.selected,
+  .dose-btn.selected {
+    background: var(--selected-bg);
+    border-color: var(--selected-border);
+    color: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  .dose-btn:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Result */
+  .result-box {
+    background: var(--result-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: var(--radius-sm);
+    padding: 22px 16px;
+    text-align: center;
+    margin-top: 4px;
+    border: 1px solid var(--accent-border);
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .result-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-border), transparent);
+    pointer-events: none;
+  }
+
+  .result-number {
+    font-size: 58px;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -2px;
+    text-shadow: 0 0 24px var(--accent-glow);
+    transition: all 0.2s ease;
+  }
+
+  .result-unit {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    opacity: 0.8;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .result-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+
+  .result-placeholder {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Note */
+  .note {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 18px;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-sm);
+  }
+
+  .note strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Number pop animation */
+  @keyframes popIn {
+    0%   { transform: scale(0.85); opacity: 0; }
+    70%  { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .result-number.pop {
+    animation: popIn 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-icon">💉</div>
+    <h1>猛健樂換算</h1>
+    <p>Mounjaro Dose Calculator</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pen')">轉格數<br><span style="font-size:11px;opacity:0.7">注射筆</span></button>
+    <button class="tab-btn" onclick="switchTab('syringe')">抽取 U 數<br><span style="font-size:11px;opacity:0.7">胰島素空針</span></button>
+  </div>
+
+  <!-- 轉格數 -->
+  <div class="panel active" id="panel-pen">
+    <div class="card">
+      <div class="card-title">注射筆格數</div>
+      <div class="card-desc">轉到指定格數等於目標劑量。每支筆可使用 4 次，刻度「1」= 60 格 = 完整劑量。</div>
+
+      <div class="field">
+        <label>藥瓶規格</label>
+        <div class="seg-group" id="pen-spec">
+          <button class="seg-btn" data-val="2.5" onclick="selectSpec('pen', 2.5)">2.5 mg</button>
+          <button class="seg-btn" data-val="5" onclick="selectSpec('pen', 5)">5 mg</button>
+          <button class="seg-btn" data-val="7.5" onclick="selectSpec('pen', 7.5)">7.5 mg</button>
+          <button class="seg-btn" data-val="10" onclick="selectSpec('pen', 10)">10 mg</button>
+          <button class="seg-btn" data-val="12.5" onclick="selectSpec('pen', 12.5)">12.5 mg</button>
+          <button class="seg-btn" data-val="15" onclick="selectSpec('pen', 15)">15 mg</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>目標劑量</label>
+        <div class="dose-grid" id="pen-dose"></div>
+      </div>
+
+      <div class="result-box" id="pen-result">
+        <div class="result-placeholder">請選擇規格與目標劑量</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 抽取U數 -->
+  <div class="panel" id="panel-syringe">
+    <div class="card">
+      <div class="card-title">胰島素空針抽取</div>
+      <div class="card-desc">使用 1cc 胰島素空針抽取殘劑時，依此換算應抽幾 U。<br>每支 KwikPen 含四劑，單一劑量 0.6 mL。</div>
+
+      <div class="field">
+        <label>藥瓶規格</label>
+        <div class="seg-group" id="syr-spec">
+          <button class="seg-btn" data-val="2.5" onclick="selectSpec('syr', 2.5)">2.5 mg</button>
+          <button class="seg-btn" data-val="5" onclick="selectSpec('syr', 5)">5 mg</button>
+          <button class="seg-btn" data-val="7.5" onclick="selectSpec('syr', 7.5)">7.5 mg</button>
+          <button class="seg-btn" data-val="10" onclick="selectSpec('syr', 10)">10 mg</button>
+          <button class="seg-btn" data-val="12.5" onclick="selectSpec('syr', 12.5)">12.5 mg</button>
+          <button class="seg-btn" data-val="15" onclick="selectSpec('syr', 15)">15 mg</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>目標劑量</label>
+        <div class="dose-grid" id="syr-dose"></div>
+      </div>
+
+      <div class="result-box" id="syr-result">
+        <div class="result-placeholder">請選擇規格與目標劑量</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>換算公式</strong><br>
+    所有規格刻度「1」均由 60 小格組成。<br>
+    目標劑量 ÷ 規格 × 60 ＝ 格數 / U 數
+  </div>
+
+</div>
+
+<script>
+  const state = {
+    pen: { spec: null, dose: null },
+    syr: { spec: null, dose: null }
+  };
+
+  const doses = [2.5, 5, 7.5, 10, 12.5, 15];
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && tab === 'pen') || (i === 1 && tab === 'syringe'));
+    });
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + (tab === 'pen' ? 'pen' : 'syringe')).classList.add('active');
+  }
+
+  function selectSpec(mode, val) {
+    state[mode].spec = val;
+    state[mode].dose = null;
+    const specId = mode === 'pen' ? 'pen-spec' : 'syr-spec';
+    document.querySelectorAll(`#${specId} .seg-btn`).forEach(b => {
+      b.classList.toggle('selected', parseFloat(b.dataset.val) === val);
+    });
+    renderDoses(mode);
+    renderResult(mode);
+  }
+
+  function selectDose(mode, val) {
+    state[mode].dose = val;
+    const doseId = mode === 'pen' ? 'pen-dose' : 'syr-dose';
+    document.querySelectorAll(`#${doseId} .dose-btn`).forEach(b => {
+      b.classList.toggle('selected', parseFloat(b.dataset.val) === val);
+    });
+    renderResult(mode);
+  }
+
+  function renderDoses(mode) {
+    const spec = state[mode].spec;
+    const containerId = mode === 'pen' ? 'pen-dose' : 'syr-dose';
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    doses.forEach(d => {
+      const btn = document.createElement('button');
+      btn.className = 'dose-btn';
+      btn.dataset.val = d;
+      btn.textContent = d + ' mg';
+      const disabled = spec === null || d > spec;
+      btn.disabled = disabled;
+      if (!disabled) btn.onclick = () => selectDose(mode, d);
+      container.appendChild(btn);
+    });
+  }
+
+  function renderResult(mode) {
+    const { spec, dose } = state[mode];
+    const resultId = mode === 'pen' ? 'pen-result' : 'syr-result';
+    const box = document.getElementById(resultId);
+    const unit = mode === 'pen' ? '格' : 'U';
+    const hint = mode === 'pen' ? '轉到此格數即為目標劑量' : '用 1cc 胰島素空針抽取此 U 數';
+
+    if (!spec || !dose) {
+      box.innerHTML = '<div class="result-placeholder">請選擇規格與目標劑量</div>';
+      return;
+    }
+
+    const result = Math.round((dose / spec) * 60);
+    box.innerHTML = `
+      <div class="result-number pop">${result}</div>
+      <div class="result-unit">${unit}</div>
+      <div class="result-hint">${hint}</div>
+    `;
+  }
+
+  renderDoses('pen');
+  renderDoses('syr');
+</script>
+</body>
+</html>
